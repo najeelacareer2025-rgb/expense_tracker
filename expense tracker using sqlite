@@ -1,0 +1,151 @@
+import sqlite3
+conn = sqlite3.connect('expensestracker.db')
+c = conn.cursor()
+
+def main():
+    description= input("Enter description: ")
+    amount=int(input("Enter amount: "))
+    category=input("Enter category: ")
+    date=input("Enter date: ")
+
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS expenses
+        (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, 
+        description TEXT, 
+        amount REAL, 
+        category TEXT, 
+        date REAL)
+        ''')
+# main()
+def add_expense():
+    description= input("Enter description: ")
+    amount=int(input("Enter amount: "))
+    category=input("Enter category: ")
+    date=input("Enter date: ")
+    c.execute('''
+        INSERT INTO expenses (description, amount, category, date)
+        VALUES (?, ?, ?, ?)
+        
+    ''', (description, amount, category, date))
+    conn.commit()
+# add_expense()
+def view_all():
+    c.execute('''
+    SELECT id,description, amount, category, date
+    FROM expenses
+    ''')
+    rows = c.fetchall()
+    if rows:
+        print("\nAll Expenses:")
+        total = 0
+        for row in rows:
+            print(f"id: {row[0]}, Description: {row[1]}, Amount: {row[2]}, Category: {row[3]}, Date: {row[4]}")
+            total += row[2]
+            print(f"Total Expense:{total}")
+# view_all()
+def delete_expense():
+    view_all()
+    id=input("Enter ID you want to delete: ")
+
+    c.execute('''
+    DELETE FROM expenses
+    WHERE id=?
+    ''', (id,))
+    print("Deleted Expenses successfully")
+    conn.commit()
+
+# delete_expense()
+
+
+
+def totalexpenses():
+    c.execute('''
+        SELECT SUM(amount) FROM expenses
+        ''')
+    result = c.fetchone()[0]
+    print("Total expenses: ", result)
+# totalexpenses()
+def totalexpenses_date():
+    c.execute('''
+    SELECT date, SUM(amount) FROM expenses
+    GROUP BY date
+    ''')
+    for row in c.fetchall():
+        print("date: ", row[0], "total: ", row[1])
+# totalexpenses_date()
+def totalexpenses_category():
+    c.execute('''
+    SELECT category, SUM(amount) FROM expenses
+    GROUP BY category
+    ''')
+    for row in c.fetchall():
+        print("category: ", row[0], "total: ", row[1])
+# totalexpenses_category()
+def viewexpenses_date():
+
+        date = input("Enter date you want to view: ")
+        c.execute('''
+            SELECT description, amount, category, date
+            FROM expenses
+            WHERE date = ?
+        ''', (date,))
+
+        rows = c.fetchall()
+        if rows:
+            print(f"\nExpenses on {date}:")
+            total = 0
+            for row in rows:
+                print(f"Description: {row[0]}, Amount: {row[1]}, Category: {row[2]}")
+                total += row[1]
+            print(f"Total Expense on {date}: {total}")
+        else:
+            print(f"\nNo expenses found for {date}.")
+
+# viewexpenses_date()
+def viewexpenses_category():
+    category = input("Enter category you want to view (food,rent,petrol,shopping,entertainment): ")
+    c.execute('''
+    SELECT description, amount, date FROM expenses
+    WHERE category = ?
+    ''', (category,))
+    rows = c.fetchall()
+    if rows:
+        print(f"\nExpenses on {category}:")
+        total = 0
+        for row in rows:
+            print(f"Description: {row[0]}, Amount: {row[1]}, date: {row[2]}")
+            total += row[1]
+            print(f"Total Expense on {category}: {total}")
+    else:
+        print(f"\nNo expenses found for {category}.")
+# viewexpenses_category()
+def start():
+    while True:
+        print("Welcome to Expense Database")
+        print("1. Add expense")
+        print("2. View all expenses")
+        print("3. Delete expense")
+        print("4. View expenses by category")
+        print("5. View expenses by date")
+        print("6. View total expenses")
+        print("7. Exit")
+        choice = input("Enter your choice: ")
+        if choice == "1":
+            add_expense()
+        elif choice == "2":
+            view_all()
+        elif choice == "3":
+            delete_expense()
+        elif choice == "4":
+            viewexpenses_category()
+        elif choice == "5":
+            viewexpenses_date()
+        elif choice == "6":
+            totalexpenses()
+        elif choice == "7":
+            break
+
+        else:
+            print("Invalid choice.")
+
+start()
